@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 304" width="1920" height="608" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>两条反向的弦相消 · Cancellation of the shared chord</title>
+  <style>
+    svg{--upper:#155e87;--lower:#a44b22;--ink:#203c52;--muted:#aabac0;--ground:#fbfaf6;--wash:.075}
+    @media (prefers-color-scheme:dark) {
+      svg{--upper:#88c8ef;--lower:#efb077;--ink:#d3e9f2;--muted:#667f8e;--ground:#162631;--wash:.088}
+    }
+    .north{color:var(--upper)}
+    .south{color:var(--lower)}
+    .edge{stroke:currentColor;stroke-width:5.2}
+    .veil{fill:currentColor;fill-opacity:var(--wash)}
+    .quiet{stroke:var(--muted);stroke-width:2}
+    .port{fill:var(--ground);stroke:currentColor;stroke-width:4.3}
+    .axis{fill:var(--ink)}
+  </style>
+  <defs>
+    <!-- Each half is viewed from its start along the clockwise perimeter. -->
+    <path id="arrow" fill="currentColor" d="M15 0L-12 -11.5 -8 0 -12 11.5Z"/>
+    <g id="vertices">
+      <circle class="port" cy="-102.192" cx="-59" r="8.4"/>
+      <circle class="port" cy="-102.192" cx="59" r="8.4"/>
+    </g>
+    <g id="ends" class="axis">
+      <circle cx="-118" r="10"/><circle cx="118" r="10"/>
+    </g>
+    <g id="inactive" class="quiet">
+      <path d="M-118 0 -59 -102.192H59L118 0"/>
+      <g fill="var(--ground)"><circle cx="-59" cy="-102.192" r="6.25"/><circle cx="59" cy="-102.192" r="6.25"/></g>
+    </g>
+    <g id="rim">
+      <path class="veil" d="M-118 0 -59 -102.192H59L118 0Z"/>
+      <path class="edge" d="M-118 0 -59 -102.192H59L118 0"/>
+      <use href="#arrow" transform="translate(-88.5 -51.096) rotate(-60)"/>
+      <use href="#arrow" transform="translate(0 -102.192)"/>
+      <use href="#arrow" transform="translate(88.5 -51.096) rotate(60)"/>
+      <use href="#vertices"/>
+    </g>
+    <g id="return">
+      <path class="edge" d="M118 0H-118"/>
+      <use href="#arrow" transform="rotate(180) scale(1.17)"/>
+    </g>
+  </defs>
+  <rect width="960" height="304" fill="var(--ground)"/>
+  <g id="upper-loop" transform="translate(136 152)">
+    <use href="#inactive" transform="rotate(180)"/>
+    <g class="north"><use href="#rim"/><use href="#return"/></g>
+    <use href="#ends"/>
+  </g>
+  <path id="operators" d="M292 152H324M308 136V168 M636 145H668 M636 159H668" stroke="var(--ink)" stroke-width="4.3"/>
+  <g id="lower-loop" transform="translate(480 152)">
+    <use href="#inactive"/>
+    <g class="south" transform="rotate(180)"><use href="#rim"/><use href="#return"/></g>
+    <use href="#ends"/>
+  </g>
+  <g id="outer-loop" transform="translate(824 152)">
+    <use href="#rim" class="north"/>
+    <use href="#rim" class="south" transform="rotate(180)"/>
+    <path d="M-109 0H109" stroke="var(--muted)" stroke-dasharray="2 9" stroke-width="2.1"/>
+    <use href="#ends"/>
+  </g>
+</svg>
