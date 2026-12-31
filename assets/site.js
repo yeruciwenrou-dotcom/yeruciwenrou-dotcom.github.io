@@ -520,3 +520,125 @@ for(const plate of plates){
  redraw()
 }
 })()
+
+// Public edition only. The two offline readers never include this module.
+;(() => {
+  'use strict'
+  const origin = 'https://yeruciwenrou-dotcom.github.io'
+  if (location.origin !== origin || window.top !== window.self) return
+  const path = location.pathname.replace(/index\.html$/, '')
+  if (!/^\/(?:about\/|research\/|resources\/|(?:essays|papers)\/(?:[a-z0-9-]+\/)?)?$/.test(path)) return
+  const key = 'umami.disabled'
+  const privateMode = navigator.globalPrivacyControl || navigator.doNotTrack === '1'
+  function excluded() {
+    try { return privateMode || !!localStorage.getItem(key) }
+    catch { return true }
+  }
+
+  // Accessible even if the tracker is blocked. Opening the preference never counts.
+  const preferences = path === '/about/' && location.hash === '#privacy'
+  if (path === '/about/') {
+    const panel = document.createElement('details')
+    panel.id = 'privacy'
+    panel.className = 'wrap'
+    panel.style.cssText = 'margin-top:2rem;color:var(--soft);font:normal .875rem/1.7 var(--ui)'
+    panel.innerHTML = `
+      <summary style="text-decoration:underline;text-underline-offset:.25em;padding:.55rem 0">
+        <span class="zh" lang="zh-Hans">隐私与访问统计</span><span class="en" lang="en">Privacy and analytics</span>
+      </summary>
+      <p style="max-width:66ch"><span class="zh" lang="zh-Hans">本站使用 Umami Cloud 统计页面浏览、显示语言、来源网站和部分链接点击，不使用统计 Cookie。下方选择只保存在当前浏览器中。</span><span class="en" lang="en">This site uses Umami Cloud to count page views, display languages, referring sites and selected link clicks without analytics cookies. Your choice applies only to this browser.</span></p>
+      <label style="display:inline-block;padding:.65rem 0;cursor:pointer"><input type="checkbox">
+        <span class="zh" lang="zh-Hans">不统计此浏览器的访问</span><span class="en" lang="en">Exclude my visits in this browser</span>
+      </label>
+      <p role="status"></p>`
+    const box = panel.querySelector('input')
+    const status = panel.querySelector('[role=status]')
+    function sync() {
+      box.checked = excluded()
+      box.disabled = !!privateMode
+      status.innerHTML = privateMode ? '<span class="zh" lang="zh-Hans">已遵循浏览器的隐私设置。</span><span class="en" lang="en">Your browser’s privacy setting is in effect.</span>' : ''
+    }
+    box.onchange = () => {
+      try {
+        if (box.checked) localStorage.setItem(key, '1')
+        else localStorage.removeItem(key)
+        sync()
+      } catch {
+        sync()
+        status.innerHTML = '<span class="zh" lang="zh-Hans">浏览器无法保存设置。</span><span class="en" lang="en">This browser could not save the setting.</span>'
+      }
+    }
+    window.addEventListener('pageshow', sync)
+    window.addEventListener('storage', sync)
+    sync()
+    document.querySelector('footer.wrap')?.before(panel)
+    if (preferences) { panel.open = true; panel.scrollIntoView() }
+  }
+  if (preferences || excluded() || new URLSearchParams(location.search).has('preview')) return
+
+  // Never forward arbitrary query strings, fragments, link text or referrer paths.
+  const lang = () => document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en'
+  const initial = lang()
+  let referrer = ''
+  try {
+    const from = new URL(document.referrer)
+    if (/^https?:$/.test(from.protocol) && from.origin !== origin) referrer = from.origin + '/'
+  } catch {}
+  const tracker = document.createElement('script')
+  tracker.src = 'https://cloud.umami.is/script.js'
+  tracker.async = true
+  tracker.referrerPolicy = 'no-referrer'
+  tracker.dataset.websiteId = '410793b0-874d-42ed-9ada-18872c3910a1'
+  tracker.dataset.autoTrack = 'false'
+  tracker.dataset.domains = location.hostname
+  tracker.dataset.doNotTrack = 'true'
+  function send(name, data = {}, language = lang()) {
+    if (excluded()) return
+    try {
+      const result = window.umami.track(props => ({
+        website: props.website, hostname: location.hostname, title: document.title,
+        url: path + '?lang=' + language, referrer, language: props.language, screen: props.screen,
+        ...(name ? { name, data: { ...data, lang: language } } : {})
+      }))
+      result?.catch?.(() => {})
+    } catch {} // Analytics must never block navigation or reading.
+  }
+  function action(event) {
+    if (event.type === 'auxclick' && event.button !== 1) return
+    const link = event.target.closest?.('a[href], button')
+    if (!link) return
+    if (link.matches('button.language')) return send('language-switch')
+    if (link.matches('button.bib')) return send('citation-click', { action: 'copy' })
+    if (link.matches('a[download$=".bib"]')) return send('citation-click', { action: 'export' })
+    if (!link.href || !/^https?:$/.test(link.protocol)) return
+    const dest = link.pathname.replace(/index\.html$/, '')
+    if (link.origin === origin) {
+      if (/\.pdf$/i.test(dest)) return send('pdf-click', { target: dest })
+      if (path.startsWith('/essays/') && dest.startsWith('/papers/')) {
+        const position = link.matches('.companion-title') ? 'opening' :
+          link.matches('.bridge') ? 'note' : 'abstract'
+        return send('essay-to-paper', { target: dest, position })
+      }
+      if (path.startsWith('/papers/') && dest.startsWith('/essays/') && dest !== '/essays/')
+        return send('paper-to-essay', { target: dest })
+      return
+    }
+    const host = link.hostname
+    if (host === 'arxiv.org' && dest.startsWith('/pdf/')) return send('pdf-click', { target: dest })
+    if (host === 'github.com' && dest.startsWith('/yeruciwenrou-dotcom/'))
+      return send('code-click', { target: dest })
+    if (host === 'doi.org' && dest.startsWith('/10.5281/zenodo.'))
+      return send('zenodo-click', { target: dest })
+    if (['ieeexplore.ieee.org','www.alphaxiv.org','arxiv.org','doi.org'].includes(host))
+      return send('record-click', { host })
+  }
+  tracker.onload = () => {
+    if (typeof window.umami?.track !== 'function') return
+    // A diagnostic event checks delivery without manufacturing a pageview.
+    if (path === '/about/' && location.hash === '#analytics-check') return send('site-check')
+    send(null, {}, initial)
+    document.addEventListener('click', action)
+    document.addEventListener('auxclick', action)
+  }
+  document.head.appendChild(tracker)
+})()
