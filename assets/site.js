@@ -20,6 +20,63 @@ const session=Date.now().toString(36)
 let visit=null, serial=0
 const setting=(v)=>v==='en'||v==='zh'
 
+// Each public URL supplies its own text, navigation and metadata, even without JavaScript.
+// Keep the in-place switch so a reader can change language mid-paragraph.
+const edition=one('#editions')
+const editions=edition?JSON.parse(edition.textContent):null
+const web=location.protocol==='https:'||location.protocol==='http:'
+const langPath=v=>(v==='zh'?'/zh':'')+editions.route
+function selectEdition(v){
+ if(v!==html.dataset.default){
+   for(const slot of all('template[data-translation]'))slot.replaceWith(slot.content)
+ }
+ const [title,desc]=editions.titles[v]
+ document.title=title
+ one('meta[name="description"]').content=desc
+ const next=v==='zh'?'en':'zh'
+ const label=v==='zh'?'Switch to English':'切换到中文'
+ for(const b of all('.language'))b.setAttribute('aria-label',label)
+ const alternate=one('a.language')
+ alternate.hreflang=next==='en'?'en':'zh-Hans'
+ if(!web){
+   for(const a of all('a[href]')){
+     const [path,fragment]=a.getAttribute('href').split('#')
+     if(!/^([.a-zA-Z0-9_/-]+\/)(?:index\.html)?(?:\?lang=(?:en|zh))?$/.test(path))continue
+     a.setAttribute('href',path.split('?')[0].replace(/index\.html$/,'')+'index.html?lang='+(a===alternate?next:v)+(fragment?'#'+fragment:''))
+   }
+   return
+ }
+ const loc=new URL(location.href)
+ const preview=loc.searchParams.has('preview')
+ if(loc.pathname.replace(/index\.html$/,'')!==langPath(v)||setting(requested)&&loc.searchParams.has('lang')){
+   // Pin non-page resources before changing base directory. Article and note links
+   // are already relative to the current language directory.
+   for(const [sel,attr] of [['img[src]','src'],['source[srcset]','srcset'],['[data-portrait]','data-portrait'],['a.pdf[href]','href'],['link[rel="stylesheet"]','href'],['script[src*="assets/site.js"]','src']]){
+     for(const node of all(sel)){
+       const resource=node.getAttribute(attr)
+       if(!resource.startsWith('http')&&!resource.startsWith('data:'))
+         node.setAttribute(attr,new URL(resource,location.href).href)
+     }
+   }
+   loc.pathname=langPath(v)
+   if(setting(requested))loc.searchParams.delete('lang')
+   window.history.replaceState(window.history.state,'',loc.href)
+   const canonical=one('link[rel="alternate"][hreflang="'+(v==='en'?'en':'zh-Hans')+'"]').href
+   one('link[rel="canonical"]').href=canonical
+   for(const [key,value] of Object.entries({title,description:desc,url:canonical,site_name:v==='zh'?'刘洪政':'HongZheng Liu'})){
+     one('meta[property="og:'+key+'"]').content=value
+   }
+ }
+ alternate.setAttribute('href',langPath(next)+(preview?'?preview=1':'')+location.hash)
+ if(preview){
+   for(const a of all('a[href]')){
+     const href=a.getAttribute('href')
+     if(!/^[.a-zA-Z0-9_/-]+\/(?:#.*)?$/.test(href))continue
+     a.setAttribute('href',href.replace(/\/(?=#|$)/,'/?preview=1'))
+   }
+ }
+}
+
 function language(v,remember=false){
  html.dataset.lang=v
  html.lang=v==='en'?'en':'zh-Hans'
@@ -30,6 +87,7 @@ function language(v,remember=false){
    if(!el.dataset.altZh)el.dataset.altZh=el.getAttribute(key)
    el.setAttribute(key,v==='zh'?el.dataset.altZh:el.dataset.altEn)
  }
+ if(editions){selectEdition(v);return}
  if(!isPreview){
    const carry=location.protocol==='file:'||(remember&&!saved)
    for(const anchor of all('a[href]')){
@@ -61,7 +119,8 @@ if(isPreview){
  }
 }
 const preferred=isPreview?null:get(preference)
-language([requested,preferred,html.dataset.default,isPreview?'zh':'en'].find(setting), !isPreview&&setting(requested))
+const useSaved=!editions||(location.pathname==='/'&&!new URLSearchParams(location.search).has('preview'))
+language([requested,useSaved?preferred:null,html.dataset.default,isPreview?'zh':'en'].find(setting), !isPreview&&setting(requested))
 
 // With each language on the same paragraph node, all reading tools can
 // keep the same point in view, even on paragraphs longer than the screen.
@@ -439,7 +498,11 @@ if(pdf && typeof URL.createObjectURL==='function'){
    for(let a of all('a.pdf')){a.href=u;a.target='_blank';a.rel='noopener'}
  }catch{} // The link still leads to the versioned repository record.
 }
-for(let b of all('button.language'))b.onclick=()=>{
+for(let b of all('button.language, a.language'))b.onclick=event=>{
+ if(b.tagName==='A'){
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button>0)return
+   event.preventDefault()
+ }
  const section=b.closest?.('.implication')
  const top=section?.getBoundingClientRect().top
  adjust(()=>language(html.dataset.lang==='zh'?'en':'zh',true))
@@ -526,7 +589,7 @@ for(const plate of plates){
   'use strict'
   const origin = 'https://yeruciwenrou-dotcom.github.io'
   if (location.origin !== origin || window.top !== window.self) return
-  const path = location.pathname.replace(/index\.html$/, '')
+  const path = location.pathname.replace(/index\.html$/, '').replace(/^\/zh\//, '/')
   if (!/^\/(?:about\/|research\/|resources\/|(?:essays|papers)\/(?:[a-z0-9-]+\/)?)?$/.test(path)) return
   const key = 'umami.disabled'
   const privateMode = navigator.globalPrivacyControl || navigator.doNotTrack === '1'
@@ -607,11 +670,11 @@ for(const plate of plates){
     if (event.type === 'auxclick' && event.button !== 1) return
     const link = event.target.closest?.('a[href], button')
     if (!link) return
-    if (link.matches('button.language')) return send('language-switch')
+    if (link.matches('.language')) return send('language-switch')
     if (link.matches('button.bib')) return send('citation-click', { action: 'copy' })
     if (link.matches('a[download$=".bib"]')) return send('citation-click', { action: 'export' })
     if (!link.href || !/^https?:$/.test(link.protocol)) return
-    const dest = link.pathname.replace(/index\.html$/, '')
+    const dest = link.pathname.replace(/index\.html$/, '').replace(/^\/zh\//, '/')
     if (link.origin === origin) {
       if (/\.pdf$/i.test(dest)) return send('pdf-click', { target: dest })
       if (path.startsWith('/essays/') && dest.startsWith('/papers/')) {
