@@ -4310,3 +4310,256 @@ html[data-lang=en] .view :is(.paper,.pub):is([data-paper=leo],[data-paper=nonloc
  .work .methods .windows .intervals th:not(:first-child){padding-inline:.2rem}
  .work .methods .windows td{font-size:.95rem}
 }
+
+/* Private Software & data plate. All selectors live inside the resource view. */
+[data-route="resources"] {
+  --vi-ink:#162f47; --vi-soft:#435c71; --vi-rule:#b6cad6;
+  --vi-blue:#145890; --vi-sky:#77bee0; --vi-deep:#0f3564; --vi-wave:#347fad; --vi-ice:#83c1d5;
+  --vi-amber:#d7944b; --vi-sand:#eebf7e; --vi-gold:#9c5019; --vi-russet:#9b431c; --vi-halo:#fbecd2;
+  --vi-violet:#763965;--vi-rose:#cc6b64;--vi-peach:#ffd687; --vi-lake:#4797b5;--vi-mint:#b8ece1;
+}
+html[data-reading=night] [data-route="resources"]{
+  --vi-ink:#eef6fe; --vi-soft:#bbcfdf; --vi-rule:#516a7e;
+  --vi-blue:#97d6ff; --vi-sky:#5c9cd5; --vi-deep:#d6f3fd; --vi-wave:#5da1dd; --vi-ice:#376a9c;
+  --vi-amber:#e5914c; --vi-sand:#ae6439; --vi-gold:#ffcc8b; --vi-russet:#ffc17e; --vi-halo:#543925;
+  --vi-violet:#f8b7cb;--vi-rose:#e67d83;--vi-peach:#ffa55d; --vi-lake:#3689b6;--vi-mint:#72efce;
+}
+[data-route=resources] :is(.v-reader,.tabular-record) {position:absolute!important;clip-path:inset(50%);height:1px!important;width:1px!important;overflow:hidden!important;white-space:nowrap;margin:0!important;padding:0!important}
+[data-route=resources] .work .lab-spine {min-width:0}
+[data-route=resources] .work .lab-spine h3 {margin:0}
+[data-route=resources] .work .methods .statement {color:var(--head-ink);text-wrap:pretty}
+[data-route=resources] figure.instrument {position:relative;min-width:0;margin:0;letter-spacing:0;color:var(--vi-ink);font:400 1rem/1.5 var(--ui);font-variant-numeric:tabular-nums lining-nums;overflow-wrap:normal;line-break:strict}
+[data-route=resources] .instrument svg {width:100%;height:auto;display:block;overflow:visible;max-height:none;flex-shrink:0}
+[data-route=resources] .instrument svg text {font-family:var(--western),var(--crest);font-weight:400;letter-spacing:normal;font-variant-numeric:tabular-nums lining-nums}
+[data-route=resources] .instrument svg .vi-ui {font-family:var(--ui)}
+[data-route=resources] .instrument svg .vi-display {font-weight:500;letter-spacing:-.035em;font-variant-numeric:proportional-nums lining-nums}
+[data-route=resources] .instrument figcaption {color:var(--tone);font:400 .945rem/1.62 var(--ui);text-wrap:pretty}
+[data-route=resources] .instrument button {touch-action:manipulation;min-height:44px;cursor:pointer}
+[data-route=resources] .instrument button:disabled {cursor:default}
+[data-route=resources] .instrument button:focus-visible {outline:2px solid var(--vi-blue);outline-offset:2px}
+[data-route=resources] .vi-title {display:flex;gap:.5em 1rem;justify-content:space-between;align-items:center;min-height:44px;color:var(--soft-ink);font:400 .925rem/1.4 var(--ui)}
+[data-route=resources] .instrument .vi-swap {display:inline-flex;align-items:center;justify-content:center;color:var(--vi-blue);font:500 .91rem/1.45 var(--ui);text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.34em;text-decoration-color:color-mix(in srgb,currentColor 36%,transparent);white-space:nowrap}
+[data-route=resources] .instrument .vi-swap:hover {color:var(--vi-gold);text-decoration-color:currentColor}
+[data-route=resources] .vi-swap>span {display:inline-flex;align-items:center;gap:.38em}
+[data-route=resources] .instrument .vi-swap svg {width:1.28rem}
+[data-route=resources] figure.instrument:is(.reset,.island) {max-width:23rem;margin:1.12rem 0 1rem}
+[data-route=resources] figure.instrument:is(.island,.reset,.wiring) figcaption{font-size:.93rem;line-height:1.6;color:var(--vi-soft);margin-top:.86rem}
+[data-route=resources] .instrument:is(.spectrum,.crossing)>figcaption {font:500 1.08rem/1.52 var(--serif);color:var(--head-ink);letter-spacing:.003em}
+[data-route=resources] .instrument:is(.spectrum,.crossing)>figcaption:lang(en){font-size:1.235rem;line-height:1.39}
+[data-route=resources] .reset {container-type:inline-size}
+[data-route=resources] #vi-reset-body {margin:.8rem auto 0;max-width:22.15rem}
+[data-route=resources] .reset:not(.linear) :is(.vi-linear,.vi-on-line), [data-route=resources] .reset.linear :is(.vi-dial,.vi-on-dial) {display:none}
+@container(max-width:312px){[data-route=resources] .vi-swap svg{display:none}[data-route=resources] .vi-title{gap:.5em;font-size:.88rem}[data-route=resources] .instrument .vi-swap{font-size:.88rem}}
+/* The wiring is a cut piece of dark material on both papers. */
+[data-route=resources] figure.instrument.wiring {margin:1.1rem 0 1.42rem;max-width:25rem;container-type:inline-size}
+[data-route=resources] .vi-qubit,[data-route=resources] .vi-traces{transition:opacity .24s ease}
+[data-route=resources] .vi-qubit.fade{opacity:.2}
+[data-route=resources] .vi-traces.fade{opacity:.07}
+[data-route=resources] .vi-layers{display:flex;align-items:baseline;gap:.32em;color:var(--vi-soft);justify-content:space-between;line-height:1.25;margin:.22rem 0 0;font-size:clamp(.78rem,4.21cqw,.93rem)}
+[data-route=resources] .vi-layers button{position:relative;min-width:44px;white-space:nowrap}
+[data-route=resources] .vi-layers button:first-child{text-align:left}
+[data-route=resources] .vi-layers button[aria-pressed="true"]{color:var(--vi-blue);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.48em}
+[data-route=resources] .vi-layers output{font:500 1.09em/1.4 var(--western);font-variant-numeric:lining-nums tabular-nums;color:var(--vi-gold);white-space:nowrap}
+[data-route=resources] figure.instrument.wiring figcaption{margin-top:.38rem}
+/* Both discrete distributions measure within-group frequency, upward from zero. */
+[data-route=resources] figure.spectrum {container-type:inline-size}
+[data-route=resources] .vi-plot{position:relative;margin-top:1.25rem}
+[data-route=resources] .vi-plot .vi-small{display:none}
+[data-route=resources] .vi-inspect{position:absolute;inset:0;display:block;cursor:crosshair;touch-action:pan-y pinch-zoom}
+[data-route=resources] .vi-inspect input{opacity:0;display:block;width:100%;height:100%;margin:0;pointer-events:none}
+[data-route=resources] .vi-inspect:has(:focus-visible){outline:1.5px solid var(--vi-blue);outline-offset:6px}
+[data-route=resources] .vi-probe{display:flex;align-items:center;justify-content:space-between;margin:.85rem auto 0;max-width:30rem}
+[data-route=resources] .vi-probe button {display:grid;place-items:center;min-width:44px;color:var(--vi-blue)}
+[data-route=resources] .vi-probe button:hover:not(:disabled){color:var(--vi-gold)}
+[data-route=resources] .vi-probe button[aria-disabled=true]{opacity:.38}
+[data-route=resources] .vi-probe button svg {width:1.27rem}
+[data-route=resources] .vi-readings {display:grid;grid-template-columns:.66fr 1.07fr 1.06fr;align-items:baseline;flex:auto;font-size:clamp(.86rem,3.36cqw,.97rem);white-space:nowrap;gap:.6em;text-align:center}
+[data-route=resources] .vi-readings>span{color:var(--vi-blue)}
+[data-route=resources] .vi-readings>span:first-child{color:var(--vi-ink);font-family:var(--western);font-size:1.14em}
+[data-route=resources] .vi-readings>span:last-child{color:var(--vi-russet)}
+html[data-lang=zh] [data-route=resources] .vi-readings span:not(:first-child)>b:after{content:" 条";font:400 .9em/1.2 var(--ui)}
+[data-route=resources] .vi-readings b{font-weight:500;font-variant-numeric:tabular-nums lining-nums}
+@container(max-width:555px){[data-route=resources] .vi-plot .vi-small{display:block}[data-route=resources] .vi-plot .vi-large{display:none}}
+@container(max-width:422px){
+ [data-route=resources] .vi-readings{font-size:.84rem;gap:.22rem}
+ [data-route=resources] .vi-readings>span:not(:first-child) b{display:block;font-size:1.22em}
+ [data-route=resources] .vi-readings>span:first-child {font-size:1.2em;align-self:center}
+ [data-route=resources] .vi-probe button{min-width:44px}
+ [data-route=resources] .vi-readings{grid-template-columns:.8fr 1.35fr 1.35fr}
+ html[data-lang=zh] [data-route=resources] .vi-readings span:not(:first-child)>b:after{content:""}
+ [data-route=resources] .vi-readings>span:nth-child(n+2) b{font-size:1.16em}
+ [data-route=resources] .vi-probe button:first-child{justify-content:start}
+ [data-route=resources] .vi-probe button[data-shift="1"]{justify-content:end}
+}
+
+
+/* Two genuinely distinct measurement windows. Never interpolate between them. */
+[data-route=resources] .vi-diagram {container-type:inline-size}
+[data-route=resources] .vi-pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1rem;position:relative;column-gap:1.55rem}
+[data-route=resources] .vi-pairs.vi-switchable {cursor:pointer;touch-action:manipulation}
+[data-route=resources] .vi-pairs:after{content:"";position:absolute;top:0;left:50%;height:100%;border-left:1px solid var(--line);pointer-events:none}
+[data-route=resources] .vi-site {display:flex;align-items:center;justify-content:center;gap:.73rem;min-height:36px;font:400 .97rem/1.34 var(--ui);white-space:nowrap;color:var(--vi-ink)}
+[data-route=resources] .vi-site svg {width:6.5rem}
+[data-route=resources] .vi-bloom {display:grid;grid-template-columns:59% minmax(0,1fr);align-items:center;justify-content:center;justify-items:center;min-width:0;min-height:0}
+[data-route=resources] .vi-lens{width:100%;position:relative;max-width:11.1rem;aspect-ratio:1}
+[data-route=resources] .vi-blossom {transition:opacity .25s}
+[data-route=resources] .vi-leaf-label {display:flex;flex-direction:column;gap:.28rem;justify-content:center;align-items:start;min-width:5.7rem;color:var(--vi-blue);font:400 1.06rem/1.2 var(--western);font-variant-numeric:lining-nums tabular-nums}
+[data-route=resources] .vi-ghz .vi-leaf-label {color:var(--vi-violet)}
+[data-route=resources] .vi-leaf-label>strong {font-family:var(--western);font-size:clamp(1.55rem,5.3cqw,2.25rem);font-weight:400;line-height:1.07;letter-spacing:-.018em}
+[data-route=resources] .vi-bloom.larger strong {font-weight:600}
+[data-route=resources] .vi-bloom-key {display:flex;align-items:center;justify-content:space-between;gap:1.15rem;font:400 .915rem/1.58 var(--ui);color:var(--vi-soft);margin-top:.9rem;text-wrap:pretty}
+[data-route=resources] .vi-bloom-key .vi-swap {flex-shrink:0}
+[data-route=resources] .vi-bloom-key .vi-outcomes{width:clamp(5.7rem,7.8vw,6.5rem)}
+[data-route=resources] .vi-bloom-key svg text.vi-bits{font-family:var(--mono)}
+[data-route=resources] .vi-legend-text{display:block;flex:auto}
+[data-route=resources] .vi-legend-copy {display:grid}
+[data-route=resources] .vi-legend-copy>span {grid-area:1/1}
+[data-route=resources] .vi-legend-text .vi-swap {display:inline-grid}
+[data-route=resources] .vi-legend-text .vi-swap>span{grid-area:1/1;justify-content:flex-start}
+[data-route=resources] .vi-legend-text button{margin-top:.19rem}
+[data-route=resources] .instrument:is(.reset,.wiring,.spectrum,.crossing,.island,.vi-rings)>figcaption,
+[data-route=resources] .vi-legend-copy>span {text-wrap:balance}
+[data-route=resources] .vi-diagram .vi-window {max-width:40%}
+[data-route=resources] .crossing .vi-bloom-key{justify-content:flex-start}
+[data-route=resources] .vi-read-matrix {position:absolute;inset:8% 3%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+[data-route=resources] .vi-read-matrix>span {display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0;font-family:var(--western);font-variant-numeric:tabular-nums lining-nums;line-height:1.4}
+[data-route=resources] .vi-read-matrix>span:nth-child(even) {border-left:1px solid var(--line)}
+[data-route=resources] .vi-read-matrix>span:nth-child(-n+2) {border-bottom:1px solid var(--line)}
+[data-route=resources] .vi-read-matrix i {font:400 .78rem/1.23 var(--mono);color:var(--vi-soft)}
+[data-route=resources] .vi-read-matrix b {color:var(--vi-blue);font-weight:500;font-size:1.17rem}
+[data-route=resources] .vi-ghz .vi-read-matrix b {color:var(--vi-violet)}
+[data-route=resources] .crossing:not(.has-counts) .vi-read-matrix{display:none}
+[data-route=resources] .crossing:not(.has-counts) .vi-with-data,[data-route=resources] .crossing.has-counts .vi-with-shape {visibility:hidden}
+[data-route=resources] .has-counts .vi-blossom {opacity:0}
+@container(max-width:550px) {
+ [data-route=resources] .vi-pairs{column-gap:.6rem;row-gap:.7rem}
+ [data-route=resources] .vi-bloom{display:flex;flex-direction:column;justify-content:flex-start}
+ [data-route=resources] .vi-leaf-label {align-items:center;font-size:1rem;gap:.11rem}
+ [data-route=resources] .vi-site{flex-direction:column;gap:.18rem;font-size:.94rem}
+ [data-route=resources] .vi-diagram .vi-site svg{width:6rem;max-width:6rem}
+ 
+ [data-route=resources] .vi-lens{width:100%;max-width:10.6rem}
+ [data-route=resources] .vi-read-matrix b{font-size:1.06rem}
+}
+@container(max-width:316px) {
+ [data-route=resources] .vi-leaf-label {font-size:.95rem}
+
+}
+[data-route=resources] figure.instrument.vi-order {margin:.1rem 0 .9rem;max-width:28rem;container-type:inline-size}
+[data-route=resources] figure.vi-order figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.91rem;color:var(--vi-soft);border-bottom:1px solid var(--line);padding-bottom:.45rem;margin:0}
+[data-route=resources] .vi-order>div{display:grid;grid-template-columns:3.3rem minmax(1rem,1fr) 1.5fr 1rem 1.1fr;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);padding:.6rem 0;font:400 1.1rem/1.5 var(--serif);text-align:right}
+[data-route=resources] .vi-order b{font:400 1.34rem var(--western);color:var(--vi-gold);font-variant-numeric:tabular-nums lining-nums;text-align:left}
+[data-route=resources] .vi-order em{font:500 1.5rem/1 var(--western);color:var(--vi-gold);text-align:center}
+[data-route=resources] .vi-order>div>i{height:5px;background:var(--line);position:relative}
+[data-route=resources] .vi-order>div>i span{position:absolute;inset:0 auto 0 0;background:var(--vi-gold)}
+[data-route=resources] .vi-order>div>span:last-child {text-align:center}
+@container(max-width:320px){
+ [data-route=resources] .vi-order>div {font-size:.945rem;gap:.32rem;grid-template-columns:2.75rem minmax(1.18rem,1fr) auto 1.28rem auto}
+ [data-route=resources] .vi-order>div>i{margin-right:.5rem}
+ [data-route=resources] figure.vi-order figcaption{font-size:.83rem;line-height:1.4;gap:.65rem}
+}
+/* The switch removes all between-frame evidence at once. */
+[data-route=resources] .island {container-type:inline-size}
+[data-route=resources] .vi-capture {margin-top:.7rem}
+[data-route=resources] .vi-between {transition:opacity .25s ease}
+[data-route=resources] .island.sampled .vi-between {opacity:0}
+[data-route=resources] .island:not(.sampled) .vi-swap .vi-sampled,[data-route=resources] .island.sampled .vi-swap .vi-with-history{display:none}
+[data-route=resources] .island:not(.sampled) figcaption .vi-sampled,[data-route=resources] .island.sampled figcaption .vi-with-history {visibility:hidden}
+[data-route=resources] .island.reveal .vi-charge {animation:vl-passage .65s cubic-bezier(.43,.04,.24,1) 1}
+@keyframes vl-passage {0%{opacity:.25;transform:scale(.72);transform-origin:180px 62px}55%{opacity:1;transform:scale(1.1);transform-origin:180px 62px}100%{transform:scale(1);transform-origin:180px 62px}}
+[data-route=resources] .island figcaption{display:grid}
+[data-route=resources] .island figcaption>span{grid-area:1/1}
+[data-route=resources] .work .methods .windows table.risk{margin:0 auto 1rem;border-spacing:0}
+[data-route=resources] .work table.risk td{text-align:right;color:var(--vi-ink);font:400 1.32rem/1.3 var(--western);padding:.66rem 0 .66rem .33rem}
+[data-route=resources] .work table.risk th{text-align:right;color:var(--vi-soft);font-weight:400;padding:.55rem 0 .55rem .25rem}
+[data-route=resources] .work table.risk th:first-child{text-align:left;padding-left:0}
+[data-route=resources] .work table.risk th,[data-route=resources] .work table.risk td{border-bottom:1px solid var(--line);background:none}
+[data-route=resources] .work table.risk tbody tr:first-child td:first-of-type{color:var(--vi-gold)}
+[data-route=resources] .work table.risk tbody tr:nth-child(2) td:last-child{color:var(--vi-blue)}
+/* Keep the paper, type, order and routes of the supplied site. */
+.view [data-route=resources] .intro {max-width:63rem}
+.view [data-route=resources] .intro p {max-width:none;text-wrap:pretty}
+.view [data-route=resources] .work .bounds dd {font-family:var(--western),var(--serif);font-size:1.21rem;letter-spacing:.005em}
+.view [data-route=resources] .methods .bounds{row-gap:.9rem;column-gap:1.25rem}
+.view [data-route=resources] .methods .bounds dt{line-height:1.48}
+.view [data-route=resources] .work .methods .results>p {text-wrap:pretty}
+.view [data-route=resources] .work .methods .results>p:first-child{text-wrap:balance}
+[data-route=resources] .vi-keep{white-space:nowrap}
+@media screen and (min-width:741px) {
+ .view [data-route=resources] .work {
+   display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);
+   align-items:start;column-gap:clamp(2rem,5vw,5.25rem);row-gap:.93rem;padding:2.63rem 0
+ }
+ .view [data-route=resources] .work:is(#baihua,#shenglian){display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(2rem,5vw,5.25rem);row-gap:.93rem;padding:2.63rem 0}
+ .view [data-route=resources] .work:is(#baihua,#shenglian)>.methods{display:contents}
+ .view [data-route=resources] .work:is(#baihua,#shenglian)>h3{grid-row:1;grid-column:1}
+ .view [data-route=resources] .work:is(#baihua,#shenglian) .context{grid-column:1;grid-row:2;margin:0}
+ .view [data-route=resources] .work:is(#baihua,#shenglian) .observations{grid-column:2;grid-row:1/4;margin:0}
+ .view [data-route=resources] .work:is(#baihua,#shenglian)>.methods>.links{grid-column:1;grid-row:3;margin:0}
+ .view [data-route=resources] .work#shenglian {grid-template-rows:auto auto auto auto auto auto}
+ .view [data-route=resources] .work#shenglian .observations {display:contents}
+ .view [data-route=resources] #shenglian .crossing {display:contents}
+ .view [data-route=resources] #shenglian .crossing>figcaption {grid-column:2;grid-row:1;align-self:center}
+ .view [data-route=resources] #shenglian .vi-diagram {grid-row:2/4;grid-column:2;align-self:center}
+ .view [data-route=resources] #shenglian .vi-pairs{margin-top:0}
+ .view [data-route=resources] #shenglian .vi-bloom-key {grid-row:3;grid-column:1;align-self:start;margin-top:.2rem}
+ .view [data-route=resources] #shenglian .vi-order {grid-row:4;grid-column:1;margin-top:1.07rem}
+ .view [data-route=resources] #shenglian .observations>p:first-of-type {grid-row:4;grid-column:2;margin:0;align-self:center}
+ .view [data-route=resources] #shenglian .observations>.interval-summary {grid-row:5;grid-column:1;margin:0}
+ .view [data-route=resources] #shenglian .observations>.interval-summary p {color:var(--vi-soft);margin:0}
+ .view [data-route=resources] #shenglian .observations>.statement {grid-row:5;grid-column:2;margin:0}
+ .view [data-route=resources] #shenglian .observations>p:last-child {grid-row:6;grid-column:2}
+ .view [data-route=resources] .work#shenglian>.methods>.links {grid-column:1;grid-row:6}
+ [data-route=resources] .work .methods .windows {margin:.82rem 0 1.6rem}
+}
+@media screen and (min-width:741px) and (max-width:1020px){
+ .view [data-route=resources] .work,.view [data-route=resources] .work:is(#baihua,#shenglian){grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:2rem}
+ .view [data-route=resources] .work .methods p {line-height:1.78}
+ .view [data-route=resources] .work .methods p:lang(en) {line-height:1.58}
+ [data-route=resources] .vi-title {font-size:.86rem}
+ [data-route=resources] .vi-bloom-key{flex-direction:column;align-items:start;gap:1rem}
+ [data-route=resources] .vi-bloom-key .vi-outcomes{align-self:center;width:6.25rem}
+ [data-route=resources] .vi-bloom-key .vi-legend-text {text-align:center}
+ [data-route=resources] .vi-title {flex-wrap:wrap;gap:.35rem}
+ [data-route=resources] .crossing .vi-site svg{max-width:6.4rem}
+}
+@media(max-width:740px){
+ [data-route=resources] .work .lab-spine {display:contents}
+ [data-route=resources] .work .lab-spine h3{margin-bottom:1.1rem}
+ [data-route=resources] figure.instrument:is(.reset,.island,.wiring) {margin:1rem auto 1.7rem}
+ [data-route=resources] figure.instrument:is(.crossing,.spectrum) {margin:1.75rem auto 1.64rem}
+ [data-route=resources] .work .methods .windows.interval-summary {margin:1.25em 0}
+ [data-route=resources] .crossing .vi-bloom-key {margin-top:1.5rem}
+ [data-route=resources] .work .methods .windows tbody td{font-size:1.13rem}
+ [data-route=resources] .work .methods .windows th{text-wrap:balance}
+
+ [data-route=resources] .work .methods .windows.interval-summary p {color:var(--vi-soft)}
+ .view [data-route=resources] .local-index a.move-to {font-size:.878rem}
+ .view [data-route=resources] .local-index a.move-to[data-dest=observability] > span{max-width:7.6em}
+ [data-route=resources] .instrument:is(.spectrum,.crossing)>figcaption:lang(en){font-size:1.14rem}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-route=resources] .instrument *{animation:none!important;transition:none!important}
+}
+@media print{
+ [data-route=resources] .instrument button,[data-route=resources] .vi-probe,[data-route=resources] .vi-cursor,[data-route=resources] .vi-inspect,[data-route=resources] .vi-layers {display:none!important}
+ [data-route=resources] .instrument .vi-between,[data-route=resources] .vi-traces,[data-route=resources] .vi-qubit,[data-route=resources] .vi-blossom {opacity:1!important}
+ [data-route=resources] .instrument :is(.vi-read-matrix,.vi-with-data,.vi-sampled){display:none!important}
+ [data-route=resources] .instrument :is(.vi-with-history,.vi-with-shape) {display:inline!important;visibility:visible!important}
+ [data-route=resources] .instrument{break-inside:avoid}
+}
+
+
+[data-route=resources] .vi-rings .vi-rings-art{max-width:22rem;margin:0 auto}
+[data-route=resources] figure.instrument.vi-rings{margin:1.5rem auto 2rem;max-width:23rem}
+[data-route=resources] figure.vi-rings figcaption{font-size:.925rem;line-height:1.58;margin-top:.65rem;color:var(--vi-soft);text-wrap:pretty}
+@media screen and (min-width:741px){
+ .view [data-route=resources] #observability+.work>.methods{display:contents}
+ .view [data-route=resources] #observability+.work .vi-history-notes{grid-column:2;grid-row:1}
+ .view [data-route=resources] #observability+.work .vi-ring-notes{grid-column:2;grid-row:2}
+ .view [data-route=resources] #observability+.work .vi-rings{grid-column:1;grid-row:2/4;margin:0}
+ .view [data-route=resources] #observability+.work .vi-coda{grid-column:2;grid-row:3}
+ .view [data-route=resources] .vi-ring-notes p:last-child{margin-bottom:0}
+}
+
+

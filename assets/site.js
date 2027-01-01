@@ -207,7 +207,7 @@ for(const note of all('main[data-route^="notes/"] .note-copy')){
  const tail=one('small.locator',note)
  if(tail && document.getElementById('etch-'+slug))tail.before(vignette(slug))
 }
-for(const table of all('.work .windows table')){
+for(const table of all('.work .windows table:not(.risk)')){
  const cells=all('td',table)
  const values=cells.map(e=>Number(e.textContent.replace(/%$/,'')))
  if(!values.length||!values.every(v=>Number.isFinite(v)&&v>=0)||Math.max(...values)===0)continue
@@ -541,7 +541,12 @@ function selectEdition(v){
    const next=urlFor(v,a.dataset.localPath)
    if(a.dataset.originalHref)a.dataset.originalHref=next
    if(a.dataset.initial)a.dataset.initial=next
-   if(a.dataset.fromOrigin!=='1')a.setAttribute('href',next)
+   if(a.dataset.originHref){
+     const same=new URL(a.dataset.originHref).pathname===new URL(next).pathname
+     a.dataset.fromOrigin=same?'1':'0'
+     a.classList.toggle('retrace',same)
+     a.setAttribute('href',same?a.dataset.originHref:next)
+   }else if(a.dataset.fromOrigin!=='1')a.setAttribute('href',next)
  }
  const change=one('a.language')
  if(change){
@@ -977,7 +982,10 @@ function showWayBack(from){
  const sameTab=from&&returnPath(from.path)&&from.p!==pageNow()
  for(const link of all('a[data-retrace]',rootNow())){
    if(!link.dataset.initial)link.dataset.initial=link.getAttribute('href')
-   const applies=sameTab&&link.dataset.retrace===from.p
+   const matches=sameTab&&link.dataset.retrace===from.p
+   if(matches)link.dataset.originHref=from.path
+   else delete link.dataset.originHref
+   const applies=matches&&(!edition||new URL(from.path).pathname===new URL(link.dataset.initial,location.href).pathname)
    link.dataset.fromOrigin=applies?'1':'0'
    link.classList.toggle('retrace',!!applies)
    link.setAttribute('href',applies?from.path:link.dataset.initial)
@@ -1601,8 +1609,8 @@ for(const plate of plates){
      const u=new URL(url),host=document.createElement('span')
      host.textContent=u.origin
      address.replaceChildren(host,document.createElement('wbr'),u.pathname)
-     const subject=msg('转载或翻译《'+title+'》','Permission to republish or translate “'+title+'”')
-     const body=msg('洪政，你好！\n\n我想申请转载或翻译以下随笔。\n\n'+source+'\n\n拟刊载平台或出版物：\n使用方式：\n署名及联系方式：','Dear HongZheng,\n\nI would like permission to republish or translate this essay.\n\n'+source+'\n\nPublication or platform: \nIntended use: \nName and contact details: ')
+     const subject=msg('商业使用授权 · 《'+title+'》','Commercial use of “'+title+'”')
+     const body=msg('洪政，你好！\n\n我想与你商谈以下随笔的商业使用授权。\n\n'+source+'\n\n拟刊载平台或出版物：\n使用方式：\n署名及联系方式：','Dear HongZheng,\n\nI would like to discuss permission to use the following essay commercially.\n\n'+source+'\n\nPublication or platform: \nIntended use: \nName and contact details: ')
      find('#reprint-mail').href='mailto:'+email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'))
      const heading=b.closest('[data-essay]').querySelector(zh?'h1 .zh':'h1 .en')
      find('#share-name').replaceChildren(heading.cloneNode(true))
@@ -1738,3 +1746,116 @@ for(const plate of plates){
   }
   document.head.appendChild(tracker)
 })()
+
+/* Controls for the standalone plate. No network or storage. */
+;(()=>{
+  const root=document.querySelector('[data-route="resources"]')
+  if(!root)return
+  const zh=()=>document.documentElement.dataset.lang==='zh'
+  const count=n=>n.toLocaleString('en-US')
+  const swap=(selector,flag,callback)=>{
+    const figure=root.querySelector(selector),button=figure?.querySelector('.vi-swap')
+    if(!button)return
+    button.hidden=false
+    button.addEventListener('click',()=>{
+      const current=figure.classList.toggle(flag)
+      if(callback)callback(figure,current)
+    })
+  }
+  swap('figure.reset','linear')
+  swap('figure.crossing','has-counts')
+  const petalBox=root.querySelector('.vi-pairs')
+  if(petalBox){
+    const readBtn=petalBox.closest('figure').querySelector('button.vi-swap')
+    petalBox.classList.add('vi-switchable')
+    petalBox.addEventListener('click',()=>{if(!window.getSelection()?.toString())readBtn.click()})
+  }
+  swap('figure.island','sampled',(graphic,sampled)=>graphic.classList.toggle('reveal',!sampled))
+  const chip=root.querySelector('figure.wiring')
+  if(chip) {
+    const layers=chip.querySelector('.vi-layers')
+    layers.hidden=false
+    const keys=[...layers.querySelectorAll('button')],out=layers.querySelector('output')
+    function view(el){
+      const index=el.dataset.layer
+      for(const button of keys)button.setAttribute('aria-pressed',String(el===button))
+      for(const trace of chip.querySelectorAll('[data-trace]'))trace.classList.toggle('fade',index!=='0' && index!==trace.dataset.trace)
+      for(const pin of chip.querySelectorAll('[data-qubit]'))pin.classList.toggle('fade',index!=='0' && !pin.dataset.in.includes(index))
+      out.textContent=el.dataset.total+' CZ'
+    }
+    for(const key of keys){
+      key.addEventListener('click',()=>view(key))
+      key.addEventListener('keydown',e=>{
+        if(!['Home','End','ArrowRight','ArrowLeft'].includes(e.key))return
+        e.preventDefault()
+        const step=e.key==='ArrowRight'?1:-1
+        const next=keys[e.key==='Home'?0:e.key==='End'?keys.length-1:(keys.indexOf(key)+keys.length+step)%keys.length]
+        next.focus({preventScroll:true});view(next)
+      })
+    }
+  }
+  const fig=root.querySelector('figure.spectrum')
+  if(!fig)return
+  const rows=JSON.parse(fig.dataset.counts)
+  const totals=rows.map(row=>row.reduce((a,b)=>a+b,0))
+  const surface=fig.querySelector('.vi-inspect'),slider=surface.querySelector('input')
+  const panel=fig.querySelector('.vi-probe'),readings=panel.querySelectorAll('b'),announcer=panel.querySelector('output')
+  const pages=[...fig.querySelectorAll('.vi-bins')],buttons=panel.querySelectorAll('button')
+  let active=0,preview=0,press=null
+  const clamp=v=>Math.min(52,Math.max(0,Math.round(v)))
+  function show(k,commit=true,announce=false) {
+    k=clamp(k)
+    const a=count(rows[0][k]),b=count(rows[1][k])
+    if(commit)active=k
+    preview=k
+    const report=zh()?'未通过 '+k+' 项，图态 '+a+' 条，参考 '+b+' 条。':'W = '+k+', graph state '+a+', reference '+b+'.'
+    slider.value=k;slider.setAttribute('aria-valuetext',report)
+    if(announce)announcer.textContent=report
+    for(const page of pages){
+      const {origin,step,zero,unit}=page.dataset,base=zero.split(',').map(Number)
+      const cursor=page.querySelector('.vi-cursor')
+      cursor.setAttribute('transform','translate('+(+origin+k*step)+' 0)')
+      cursor.setAttribute('visibility','visible')
+      for(const node of cursor.querySelectorAll('[data-lane]')){
+        const j=+node.dataset.lane
+        const h=rows[j][k]*100*unit/totals[j]
+        node.setAttribute('cy',base[j]-h)
+        page.querySelector('[data-tracker="'+j+'"]').setAttribute('d','M0 '+(base[j]+3.5)+'v-'+(h+5.5))
+      }
+    }
+    readings[0].textContent=k;readings[1].textContent=a;readings[2].textContent=b
+    for(const btn of buttons)btn.setAttribute('aria-disabled',String(clamp(k+Number(btn.dataset.shift))===k))
+  }
+  const point=e=>{
+    const p=pages.find(el=>el.getBoundingClientRect().width>0)
+    if(!p)return active
+    const box=p.getBoundingClientRect()
+    return clamp(((e.clientX-box.left)*p.viewBox.baseVal.width/box.width-p.dataset.origin)/p.dataset.step)
+  }
+  surface.hidden=false;panel.hidden=false
+  for(const button of buttons)button.addEventListener('click',()=>show(active+Number(button.dataset.shift),true,true))
+  slider.addEventListener('input',()=>show(Number(slider.value)))
+  slider.addEventListener('keydown',e=>{if(e.key==='Escape'){show(0);slider.blur()}})
+  surface.addEventListener('click',e=>e.preventDefault())
+  surface.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return
+    if(e.pointerType==='mouse'){e.preventDefault();slider.focus({preventScroll:true})}
+    press={id:e.pointerId}
+    surface.setPointerCapture(e.pointerId)
+    show(point(e),false)
+  })
+  surface.addEventListener('pointermove',e=>{
+    if((!press&&e.pointerType!=='mouse')||!e.isPrimary)return
+    const k=point(e);if(preview!==k)show(k,false)
+  })
+  surface.addEventListener('pointerup',e=>{
+    if(press?.id!==e.pointerId)return
+    press=null;show(point(e),true,e.pointerType!=='mouse')
+  })
+  surface.addEventListener('pointerleave',()=>{if(!press)show(active)})
+  surface.addEventListener('pointercancel',()=>{press=null;show(active)})
+  slider.addEventListener('focus',()=>show(active))
+  new MutationObserver(()=>{announcer.textContent='';show(active)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']})
+  show(0)
+})()
+
